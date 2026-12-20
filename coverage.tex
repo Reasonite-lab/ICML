@@ -26,12 +26,15 @@
 \icmlauthor{Anonymous Authors}{anon}
 \end{icmlauthorlist}
 \icmlaffiliation{anon}{Anonymous Institution}
+% Required by the ICML style in anonymous review mode.
+% The style suppresses the identity while the paper is anonymous.
+\icmlcorrespondingauthor{Anonymous Author}{anon.email@domain.com}
 \icmlkeywords{shift diagnosis, minimax testing, repeated observations, active queries}
 \vskip 0.3in
 ]
 \printAffiliationsAndNotice{}
 \begin{abstract}
-An auditor who can request independent outcomes at a fixed input must decide when to visit a new input and when to return. We study binary tests of unchanged conditional probabilities against a common positive odds shift, allowing an average absolute error in the supplied source scores. For a fixed finite set of score levels with an interior mixing condition, we identify a critical radius and prove that near it the minimax error exponent has order $h^2\min\{m,r\}$, where $h$ is the distance below the radius and $m,r$ bound distinct inputs and additional visits. The repeat lower bound holds even if all first outcomes are free, and a test based on bounded polynomials matches the rate without knowing the shift magnitude. At 60 labels, an exactly solvable family quantifies the gain from choosing repeats adaptively, while a separate allocation heuristic yields small reductions in average error on five semi-synthetic benchmarks.
+An auditor who can request independent outcomes at a fixed input must decide when to visit a new input and when to return. We study binary tests of unchanged conditional probabilities against a common positive odds shift, allowing an average absolute error in the supplied source scores. For a fixed finite set of score levels with an interior mixing condition, we identify a critical radius and prove that near it the minimax error exponent has order $h^2\min\{m,r\}$, where $h$ is the distance below the radius and $m,r$ bound distinct inputs and additional visits. The repeat lower bound holds even if all first outcomes are free, and a test based on bounded polynomials matches the rate without knowing the shift magnitude. At 60 labels, an exactly solvable family quantifies the gain from choosing repeats adaptively, while a separate score-only allocation gives modest changes in mean error on five semi-synthetic feature-matrix experiments. These experiments are controlled stress tests, not evidence of broad real-world gains.
 \end{abstract}
 
 \section{Introduction}
@@ -77,7 +80,7 @@ An action selects any input. Conditional on its index, the two possible Bernoull
  =\frac{Dp_i}{1+(D-1)p_i}.
  \label{eq:tilt}
 \end{equation}
-All potential responses are independent given the parameters. The common $D\ge R>1$ is unknown. The lower bound $R$ and the direction are given in the theory. Additional information about $p$ beyond \eqref{eq:ball} is excluded. Appendix~\ref{app:embed} relates this conditional formulation to complete label-shift populations.
+All potential responses are independent given the parameters. The common $D\ge R>1$ is unknown. The lower bound $R$ and the direction are given in the theory. Additional information about $p$ beyond \eqref{eq:ball} is excluded. Appendix~\ref{app:embed} relates this conditional formulation to complete label-shift populations. The finite-template results below are therefore conditional minimax statements. They do not claim that arbitrary dataset shift can be identified from unlabeled features alone.
 
 A policy $\pi$ spends $B$ labels. Every path has at most $m$ distinct inputs and at most $r$ queries beyond first visits. Thus the realized coverage $M$ satisfies $B-r\le M\le m$. We assume $1\le m\le B\le J$, $0\le r\le B$, $m+r\ge B$. Shorter paths can be padded with ignored draws. If $m+r=B$, both constraints are attained on every path. For error probabilities $e_0,e_1$, define
 \begin{align}
@@ -309,7 +312,7 @@ The integer optimum can be computed by marginal allocation \citep{greedy}. With 
 The increments decrease within each row. The largest remaining increments form valid prefixes, proving optimality. A priority queue after sorting takes $O(J\log J+B\log m)$ time.
 
 \paragraph{Protocol.}
-We use real feature matrices from five scikit-learn datasets \citep{sklearn} with synthetic linear and neural conditional laws. Each run uses 1,400 labeled source draws and 1,000 unlabeled target draws. The target budget is 60 new conditional labels. In the shared-support protocol the source distribution and a reweighted target population satisfy the exact label-shift identity in world 1. In the split-support protocol the training and target row pools are disjoint, and only the conditional odds relation is imposed. Appendix~\ref{app:benchmark} specifies the construction.
+We use fixed feature matrices from five scikit-learn datasets \citep{sklearn}, discard their original class labels, and generate synthetic linear and neural conditional laws. Each run uses 1,400 labeled source draws and 1,000 unlabeled target draws. The target budget is 60 new conditional labels. In the shared-support protocol the source distribution and a reweighted target population satisfy the exact label-shift identity in world 1. In the split-support protocol the training and target row pools are disjoint, and only the conditional odds relation is imposed. This second protocol is a conditional stress test rather than an exact label-shift construction. Appendix~\ref{app:benchmark} specifies both constructions.
 
 A logistic regression supplies $g_i$. The working log shift $\hat d$ comes from unlabeled features and source data. The baseline ranks by $U_i(\hat d)$ and labels the first 20 twice and the next 20 once. The joint design uses $s=.8\hat d$, $\gamma=2$ and no binding caps beyond $B$. These choices were fixed from earlier development before the independently implemented evaluation reported here. All methods use \eqref{eq:LR} at the same $\hat d$. Allocation has no access to the generating probabilities. Conditional errors are integrated by Poisson-binomial convolution after selection.
 
@@ -336,7 +339,7 @@ Joint design &\textbf{15.05} (42.0)&\textbf{12.74} (51.5)\\
 \paragraph{Results.}
 Each protocol includes $5\times2\times24\times3\times2=1{,}440$ tasks. Table~\ref{tab:main} weights the two nominal target proportions, $.60$ and $.80$, equally. Relative to the baseline, the joint design changes risk by $-0.266$ percentage points on split support (paired 95\% interval $[-0.352,-0.180]$) and $-0.107$ on shared support ($[-0.188,-0.036]$). The intervals reflect variation across simulation seeds conditional on these matrices. The protocols reuse seeds. Component gains are smaller, and the shared-support interval relative to changing the ranking alone includes zero.
 
-The joint design averages 60 distinct inputs for digits but only 25.6 for iris under split support. Its mean coverage is a poor prescription for a particular pool. Reversals decrease from $13.54\%$ to $12.92\%$ on split support. The difference interval spans zero. Improvements in mean risk alone do not certify the expected likelihood direction.
+The joint design averages 60 distinct inputs for digits but only 25.6 for iris under split support. Its mean coverage is a poor prescription for a particular pool. Because these are synthetic conditional laws on fixed feature matrices, the results should be read as controlled validation of the allocation mechanism, not as a domain-level performance claim. Reversals decrease from $13.54\%$ to $12.92\%$ on split support. The difference interval spans zero. Improvements in mean risk alone do not certify the expected likelihood direction.
 
 \paragraph{What changes across tasks?}
 A fixed replication count makes sense when many rows have similar utilities. The joint objective favors additional visits when only a small part of the pool lies near the maximum of the fitted probability gap. The data show both regimes. Table~\ref{tab:data} also illustrates the limits of the observed improvement. On the shared wine population, the point estimate favors the baseline. On iris with split support, error decreases even though the proportion of reversals increases slightly.
