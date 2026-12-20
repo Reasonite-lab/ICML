@@ -185,7 +185,7 @@ Here we give the lower-bound construction. Appendix~\ref{app:lower} proves the c
  E_0=\alpha\beta-h/w,\qquad
  E_1=(1-\alpha)a-h/w.
 \]
-Take $u=\lfloor n E_0/\beta\rfloor/n$. In world 0, uniformly permute $nu$ rows of mean $b$ and the remainder of mean $g$. In world 1, use a fraction $v$ of high rows of mean $b$ and move the low mean to $g-d$. Matching first means requires
+Take $u=\lfloor n E_0/\beta\rfloor/n$. In world 0, uniformly permute $nu$ rows of mean $b$ and the remainder of mean $g$. In world 1, use a fraction $v$ of high rows of mean $b$ and move the low mean to $g-d$. The random permutation is a prior over fixed admissible parameter vectors, so its Bayes risk lower-bounds the worst-case minimax risk. Matching first means requires
 \begin{equation}
  d=\beta(v-u)/(1-v).
  \label{eq:match}
@@ -368,7 +368,7 @@ Repeated labels can be indispensable even with access to every first response. O
 The certificate and the score-only heuristic solve different problems. The first protects a conditional worst case given a credible error bound. The second yields modest average gains without measuring that bound. A practical direction is to develop designs that certify uncertainty on the selected inputs while using the remaining observations efficiently.
 
 \section*{AI Disclosure Statement}
-OpenAI ChatGPT with Codex was used extensively to develop the research questions, derive and revise proofs, search and summarize related work, implement and run the simulations and exact recursions, analyze outputs, produce figures, and draft and edit the manuscript. Checks included exact rational verification of the reported polynomial inequalities, exhaustive small-instance comparisons for the decision recursion and integer design, and deterministic reruns. These checks were also AI-assisted. The outcome generators in the experiments were specified mathematical models. No language model provided labels, predictions or judgments in the experiments.
+OpenAI ChatGPT with Codex was used extensively to develop the research questions, derive and revise proofs, search and summarize related work, implement and run the simulations and exact recursions, analyze outputs, produce figures, and draft and edit the manuscript. Checks included exact rational verification of the reported polynomial inequalities, exhaustive small-instance comparisons for the decision recursion and integer design, and deterministic reruns. These checks were also AI-assisted. The authors independently verified the mathematical statements, implementations and reported numbers and remain responsible for all claims. The outcome generators in the experiments were specified mathematical models. No language model provided labels, predictions or judgments in the experiments.
 
 \section*{Impact Statement}
 The analysis concerns settings where a new outcome at the same input is scientifically meaningful. Repeating a fixed annotation or reusing correlated responses can lead to false confidence. In applications involving people, repeat queries can concentrate burden and selective sampling can miss poorly represented groups. The reported balanced errors do not guarantee protection against either type of mistake for any particular group.
