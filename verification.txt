@@ -1,0 +1,5 @@
+9 exact rational comparisons with enumerated assignment and arm histories passed
+50 exhaustive integer design checks passed
+6 heterogeneous rational certificates, dense pointwise checks, and hard budgets passed
+count convolution independently verified
+two complete conditional-seed batches reproduced

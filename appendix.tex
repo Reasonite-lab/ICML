@@ -1,0 +1,302 @@
+\section{Embedding the Conditional Experiment}\label{app:embed}
+Consider a finite feature law $T$ for the target and a function $p(x)$ giving the source probability of class one. For a proposed $D>1$ and source class prior $\pi_S\in(0,1)$ let $\pi_T=Q_D(\pi_S)$. A necessary condition for exact label shift with positive class priors is
+\begin{equation}
+                      \E_T Q_D(p(X))=\pi_T .
+ \label{eq:compatible}
+\end{equation}
+It is also sufficient. Writing $q(x)=Q_D(p(x))$, take
+\[
+ P_S(x)=T(x)\frac{1+(D-1)\pi_S}{1+(D-1)p(x)}.
+\]
+Then
+\[
+ P_S(x)p(x)=\frac{\pi_S}{\pi_T}T(x)q(x),\qquad
+ P_S(x)(1-p(x))=\frac{1-\pi_S}{1-\pi_T}T(x)(1-q(x)).
+\]
+Summing proves normalization and the specified source prior. Dividing by the priors gives equality of the two class-conditional feature laws. A second target law uses the same $T$ with conditional $p(x)$, giving the covariate-shift world without changing the source within this pair.
+
+Any local instance can be embedded by assigning the audited rows a small total target mass $\xi$ with their prescribed relative frequencies. If their mean shifted probability is $\bar q$, assign the remaining mass to one unqueried point with conditional $Q_{1/D}((\pi_T-\xi\bar q)/(1-\xi))$. For $0<\xi<\min(\pi_T,1-\pi_T)$ the argument of the inverse is in $[0,1]$. This embedding illustrates the scope of our bounds. They condition on the audited pool, its scores and the stated error budget. Allowing queries at the new point, knowing the complete source feature law or using additional labeled source observations that distinguish the selected nuisances changes the experiment. The lower bound does not assert impossibility with this extra information.
+
+\section{Proof of the Joint Lower Bound}\label{app:lower}
+Constants in this section may depend on the fixed template and $R$, and may change from line to line. First take $J$ sufficiently large and $h$ sufficiently small. All choices of thresholds below are independent of the policy. We use two elementary inequalities. For Bernoulli probabilities $p,q$ in $(0,1)$,
+\[
+ \kl(p,q)\le\frac{(p-q)^2}{q(1-q)}.
+\]
+This follows by using $\log x\le x-1$ in the two terms. For any two transcript distributions $P,Q$, any decision rule has sum of errors at least
+\begin{equation}
+ 1-\TV(P,Q)\ge\tfrac12\exp(-\KL(P\Vert Q)).
+ \label{eq:bh}
+\end{equation}
+Indeed the affinity $\mathcal A=\int\sqrt{dP\,dQ}$ is at least $\exp(-\KL(P\Vert Q)/2)$ by Jensen's inequality when the divergence is finite. Applying Cauchy--Schwarz to the sum and difference of the square root densities gives $\TV(P,Q)\le\sqrt{1-\mathcal A^2}$. This proves \eqref{eq:bh}, also called the Bretagnolle--Huber bound \citep{canonne}. We may give a procedure extra observations in a lower bound, since it can always discard them. For any two laws of admissible nuisances, the two selected average errors sum to at most four times the worst paired risk. We use this conversion throughout.
+
+\subsection{Constructing two admissible populations}
+The common assignment on every pure level takes observed value $g_j$ when $z_j=0$ and $b_j$ when $z_j=1$. The corresponding null source equals this observed value. The alternative source is its image under $H$. These rows consume precisely their endpoint costs and provide no distinguishing information. Write $n=Jw$ for the number of rows in the mixed level. Both total endpoint costs at the optimum are $\rho$. The remaining allowances $E_0,E_1$ in the main text follow by subtracting the pure-level costs and dividing by $w$.
+
+On the mixed level take
+\begin{equation}
+ u=\frac{\lfloor n E_0/\beta\rfloor}{n},\qquad
+ d_0=\frac{(1-u)a/E_1-1}{\kappa},\qquad
+ v=\frac{1}{n}\left\lceil n\frac{u\beta+d_0}{\beta+d_0}\right\rceil,\qquad
+ d=\frac{(v-u)\beta}{1-v}.
+ \label{eq:four}
+\end{equation}
+At $h=0$ and in the limit $J\to\infty$, $(u,v,d_0,d)\to(\alpha,\alpha,0,0)$. More explicitly $0\le\alpha-u\le h/(w\beta)+1/n$, and $E_1\ge (1-\alpha)a/2$ for small $h$. Therefore
+\[
+ 0\le d_0=\frac{(\alpha-u)a+h/w}{\kappa E_1}=O(h+1/n),\qquad
+ 0\le v-u\le\frac{(1-u)d_0}{\beta+d_0}+1/n.
+\]
+Since $\alpha\in(0,1)$ and $w$ is fixed, these inequalities give $d_0\le d=O(h+1/J)$, with $u,v$ uniformly interior and $d\le g/2$. Write $D_y=R-(R-1)y$ in this proof. Since
+\[
+ g-H(y)=\frac{[1+(R-1)g](b-y)}{D_y},\qquad
+ a=\frac{[1+(R-1)g]\beta}{D_g},
+\]
+the identity $(1-v)(\beta+d)=(1-u)\beta$ yields \eqref{eq:discount}. The null cost is $u\beta\le E_0$. The alternative cost is at most $E_1$ because $d\ge d_0$. In each world the specified count of high rows is placed uniformly at random, independently of the responses. This ensures feasibility with probability one.
+
+\subsection{The entire first round has nonvanishing overlap}
+Supply all first responses for free, then permit $r$ more queries. An original policy can simulate its first visits by looking up the corresponding entries. Let $F$ be the first responses at the mixed level and $S=\sum_i F_i$ there. The other levels have identical laws, independent of the mixed level. Under both constructions the expectation is $\mu=n(g+u\beta)$ by \eqref{eq:match}. Permutation invariance makes $F$ uniform conditional on $S$.
+
+\begin{lemma}\label{lem:overlap}
+There exists a constant $c>0$ such that for all sufficiently large admissible $J$,
+\[
+ \sum_{f:\, |\sum f_i-\mu|\le\sqrt n}\min\{\PP_0(F=f),\PP_1(F=f)\}\ge c .
+\]
+\end{lemma}
+\begin{proof}
+Under either distribution, $S$ is the sum of two independent binomials. The high group has $N_H\ge c_0 n$ trials with probability $b$. With probability at least $3/4$ the low count differs from its mean by at most $\sqrt n$, by Chebyshev's inequality. For every integer $s$ in the displayed window, the required high count $j$ is then within $2\sqrt n$ of $N_H b$. For large $n$, $j/N_H$ is uniformly interior. Stirling bounds for the binomial coefficient yield a point probability at least
+\[
+ \frac{c_1}{\sqrt{N_H}}\exp[-N_H\kl(j/N_H,b)]\ \ge\ c_2/\sqrt n.
+\]
+The second inequality uses the Bernoulli divergence bound and $N_H\ge c_0 n$. Averaging over the low count and summing the resulting lower bounds for both laws over the central integers gives the claim, because the two conditional order distributions agree.
+\end{proof}
+
+\subsection{A uniform conditional bound for adaptive repeats}
+At the first repeat of a mixed-level row we also reveal whether its type is high or low. Only the auditor's information increases. Fix a common central $F$ and a common history. Among rows whose types have not been revealed, let $n_1,n_0$ be the sizes of groups defined by first outcome 1 or 0, $K$ the remaining number of high rows, and $Z$ the number of high rows in group 1. For $r\le c_3 n$ with $c_3>0$ sufficiently small, the group sizes, remaining high quota and remaining low quota are all at least $c_4 n$. This follows from the interior limits in \eqref{eq:four}, the central window, and the fact that at most $r$ types have been revealed.
+
+Conditional on this history, a high subset $A$ of size $K$ has mass proportional to $\exp(\gamma Z)$, with
+\begin{equation}
+ \gamma_0=\logit(b)-\logit(g),\qquad
+ \gamma_1=\logit(b)-\logit(g-d).
+\end{equation}
+The first responses supply precisely these weights. Later responses concern revealed types only. The query kernels are common at a fixed history, so conditioning on the actions introduces no additional weighting of the remaining types.
+
+\begin{lemma}[Sensitivity to the quota and weights]\label{lem:quota}
+In the preceding regime the probability of inclusion of any specified unrevealed row is bounded away from zero and one. Changing the quota and log weight from $(K,\gamma)$ to $(K',\gamma')$ changes that probability by at most
+\[
+                   C\left(|K-K'|/n+|\gamma-\gamma'|\right).
+\]
+\end{lemma}
+\begin{proof}
+For general positive weights $w_i$ the inclusion odds of row $i$ are $w_i e_{K-1}(-i)/e_K(-i)$, where $e_j$ denotes the elementary symmetric polynomial of degree $j$ excluding that row. The ratio $K e_K(-i)/e_{K-1}(-i)$ is a weighted average, over size $K-1$ subsets of the other rows, of the sum of weights left unchosen. Each such sum has $n_0+n_1-K$ terms. Since the weights here are $1,e^\gamma$ in a fixed compact positive interval, the quota bounds give uniform interior inclusion probabilities.
+
+The sequence of elementary symmetric coefficients is log-concave. For a short proof, adjoining a weight $v$ changes a coefficient sequence $a_j$ with no internal zeros to $a_j+v a_{j-1}$. The new log-concavity difference is the sum of two old differences with coefficients $1,v^2$ and the term $v(a_ja_{j-1}-a_{j-2}a_{j+1})\ge0$ by decreasing adjacent ratios, with zeros outside the support. Start with the constant polynomial one. It follows that every item's inclusion probability increases with the quota. The expectations of the two group counts therefore increase and sum to $K$. Each can change by at most $|K-K'|$ at fixed weights.
+
+At fixed quota, distinct inclusion indicators have nonpositive covariance. Conditioning on another item's inclusion lowers the quota on the same remaining set by one. Thus $\partial_\gamma\E Z=\operatorname{Var}(Z)\le n_1/4$ by differentiation of the finite normalizer. Also $\operatorname{Var}(Z)=\operatorname{Var}(K-Z)\le n_0/4$. Divide the two group expectations by the respective group sizes and use the mean value theorem.
+\end{proof}
+
+At a common history, the quotas differ by exactly $n(v-u)$ and the log weights by $O(d)$. Lemma~\ref{lem:quota} and the Bernoulli divergence bound give a KL cost of at most $C(h+1/J)^2$ for the new type revelation. A further observation costs zero for a high type and at most $C d^2$ for a low type. A return to a previously revealed row has only this latter response cost. All rows on pure levels cost zero. The chain rule thus bounds conditional transcript KL by $Cr(h+1/J)^2$, including privately randomized policies. Apply \eqref{eq:bh} at each central first vector, weight by the smaller of its two masses, and sum. By Lemma~\ref{lem:overlap} and the paired-risk conversion,
+\begin{equation}
+        V_{B;m,r}\ \ge\ c\exp(-Crh^2)\qquad(r\le c_3 n).
+ \label{eq:repeat}
+\end{equation}
+Here $r/J^2\le1$ is absorbed in the constant.
+
+\subsection{Coverage and the remaining regime}
+For $m\le c_5 n$ keep the mixed-level observation means at $g,b$ in both worlds. Use high fractions $u$ and $v'=\lceil n(1-E_1/a)\rceil/n$, respectively. The endpoint costs are admissible, and $v'-u=O(h+1/J)$. Reveal each observed type on its first visit. All future labels can be simulated exactly from it. Following $j$ distinct mixed visits and $s$ high reveals, the next new mixed row is high with probabilities $(nu-s)/(n-j)$ and $(nv'-s)/(n-j)$. For sufficiently small $c_5$ these remain uniformly interior over common histories. The same argument yields
+\[
+ V_{B;m,r}\ge c\exp(-Cmh^2)\qquad(m\le c_5 n).
+\]
+
+Finally round the mixed count as in Proposition~\ref{prop:geometry}. Let $y$ be the common endpoint vector and $v=H(y)$, both with cost at most $\bar\rho=\rho+C_0/J$ for $C_0=\max_j\max\{a_j,\beta_j\}$. Use the null source $g+\eta(y-g)$ and the alternative source $g+\eta(v-g)$ at $D=R$, where $\eta=\eps/\bar\rho$. Both are admissible. At $\eta=1$ the observations coincide. Since $Q'_R\le R$, the difference per row is at most $C(h+1/J)$ and both probabilities stay uniformly interior. Hence $V_{B;m,r}\ge c\exp(-CBh^2)$, using $B\le J$. If $\min(m,r)$ is at most $\min(c_3,c_5)n$, apply the corresponding small-resource bound. Otherwise $B\le J=O(\min(m,r))$. For the finitely many small pool sizes excluded above, the all-budget lower bound is a positive constant after decreasing its prefactor. This proves the lower half of Theorem~\ref{thm:rate}. \hfill$\square$
+
+\section{Polynomial Certificates and Implementation}\label{app:poly}
+\subsection{Proof of Lemma~\ref{lem:cert}}
+Fix a score $g$ and put $D_y=R-(R-1)y$. Seek
+\[
+ f(y)=(y-g)\left(1-(y-b)^2 P(y)\right),\qquad
+ T(y)=\frac{R-1}{D_y(b-y)}\quad(y<b),\qquad C=T(g).
+\]
+For $y<b$ the lower target in \eqref{eq:sandwich} can be written as
+\[
+ \beta-\frac{\beta}{a}(g-H(y))
+  =\beta-\frac{D_g(b-y)}{D_y}
+  =(y-g)\left(1-\frac{(R-1)(b-y)}{D_y}\right).
+\]
+Here $\beta=b-g$ and $D_g=R-(R-1)g$. Consequently it suffices that $P\ge0$ and
+\begin{align}
+ T(y)\le P(y)\le 2/(b-y)^2 &\qquad(0\le y< g),\notag\\
+ P(y)\le T(y) &\qquad(g<y<b),\label{eq:P}\\
+ (y-g)(y-b)P(y)\le1 &\qquad(b<y\le1).\notag
+\end{align}
+The last inequality gives $f(y)\ge\beta$ for $y>b$. The inequalities at $g$ and $b$ follow directly. The function $T$ is strictly increasing below $b$, with derivative bounded below by a positive constant there. Also $T(y)(b-y)^2<1$ since $D_y=1+(R-1)(1-y)$.
+
+Choose the continuous function
+\[
+ P_0(y)=\begin{cases}
+ \min\{C,3/[2(b-y)^2]\},&y<g,\\
+ C,&g\le y\le b,\\
+ \min\{C,1/[2(y-g)(y-b)]\},&y>b .
+ \end{cases}
+\]
+It is positive and equals $C$ on a neighborhood of $g$. Thus $V_0(y)=(P_0(y)-C)/(y-g)$, defined to be zero at $g$, is continuous. Uniformly approximate $V_0$ to precision $\xi$ by a polynomial $V$ and put $P=C+(y-g)V$. Then $|P-P_0|\le\xi|y-g|$. The lower inequality on the left and the upper one on the middle interval have slack at least $(\inf T')|y-g|$ wherever $P_0=C$. On the capped branch on the left the lower slack exceeds $1/[2(b-y)^2]$, and the upper slack on the entire left interval is at least this large. The right-hand product in \eqref{eq:P} is at most $1/2$ for $P_0$. Taking $\xi$ smaller than the positive minimum of $P_0$, $\inf T'$ and $1/2$ preserves all constraints. This proves the lemma. A sufficiently fine Bernstein approximation of $V_0$ is one constructive choice. \hfill$\square$
+
+\subsection{Coefficient bounds and finite computation}
+For fixed $k$ the Bernstein basis is $B_{k,\ell}(y)=\binom{k}{\ell}y^\ell(1-y)^{k-\ell}$, $\ell=0,\ldots,k$. Its coefficients are the possible reported values of an unbiased statistic of $k$ trials. To restrict $f=\sum c_\ell B_{k,\ell}$ to $[l,r]$, substitute $y=(1-z)l+zr$. In the resulting polynomial in $z$ the coefficient of basis element $j$ is $\E c_{U+V}$ with independent $U\sim\mathrm{Bin}(k-j,l)$ and $V\sim\mathrm{Bin}(j,r)$. This follows by first selecting the right endpoint independently with probability $z$ on each trial. Hence the restriction is a linear map on the coefficients.
+
+On $[0,g]$ and $[g,b]$ we impose coefficient nonnegativity on both $|y-g|-f(y)$ and
+\[
+              D_y(f(y)-\beta)+(\beta/a)(gD_y-y).
+\]
+The absolute value is affine on each interval. Multiplying a degree-$k$ polynomial by an affine function with endpoint values $d_l,d_r$ gives degree-$(k+1)$ coefficients $(1-j/(k+1))d_l c_j+(j/(k+1))d_r c_{j-1}$ in the local basis, interpreting missing terms as zero. On $[b,1]$ the two slacks are $y-g-f(y)$ and $f(y)-\beta$. Since the basis is nonnegative, each returned certificate holds everywhere, including endpoints. The implementation solves a floating-point LP for a candidate active set, solves those equalities in rational arithmetic and accepts a result only after exact verification. This certifies feasibility, without requiring an exact claim about the smallest possible coefficient bound.
+
+\begin{table}[h]
+\centering
+\caption{Three-level certificates. $M_0$ is the absolute bound after scaling by $\sigma_j$. Coefficients in the supplement are rational. These degrees suffice for the selected construction.}
+\label{tab:cert}
+\begin{tabular}{lrrrr}
+\toprule
+$R$ & $\rho$ & $\lambda$ & $k$ & $M_0$\\
+\midrule
+$3/2$ & .04204545 & .5 & 4 & .352447\\
+$4$   & .11826923 & .5 & 5 & .281532\\
+\bottomrule
+\end{tabular}
+\end{table}
+For the one-level example $R=4,g=1/2$, the four-trial coefficients in the main text are separately checked by the same rational constraints. A small implementation optimization uses integer scores $46,-21,-31,46,40$ and compares the sum to $15$ times the number of queried rows.
+
+\subsection{Concentration without replacement}
+Write $Z_i$ for an independent potential block statistic on each row. Let $\nu=J^{-1}\sum_i\E Z_i$ and $a_i=\E\exp(\tau(Z_i-\nu))$ for any real $\tau$. For a uniformly chosen subset of size $s$, independence of the potential blocks gives
+\[
+ \E\exp\left(\tau\sum_{i\ {\rm selected}}(Z_i-\nu)\right)
+ =\frac{e_s(a_1,\ldots,a_J)}{\binom Js}
+ \le\left(J^{-1}\sum_i a_i\right)^s\le\exp(s\tau^2 M_0^2/2).
+\]
+The middle inequality follows by averaging coordinates at fixed sum. For two coordinates $a_i,a_j$, the terms involving both are proportional to $a_ia_j$ with nonnegative multiplier, while those involving only one depend on $a_i+a_j$. Repeatedly averaging the largest and smallest coordinates converges to the constant vector and cannot decrease $e_s$. The final inequality is Hoeffding's lemma applied to the single-row uniform mixture supported on $[-M_0,M_0]$. Optimizing the exponential Markov bound for a deviation $h/2$ on either side gives the claimed exponent.
+
+\subsection{A finite witness need not give a finite-sample advantage}
+The degree and coefficient size can both be costly. In the common-score example under no misspecification, the expected likelihood score has the correct sign in both worlds and the likelihood rule is optimal for the two specified simple laws. Under the reversal construction the mean unscaled coefficient is $.25(.46)+.75(0)=.115$ in world 0 and $.25(.46)+.75(.30)=.340$ in world 1. The first margin is small. This explains the large world-0 error observed in the finite experiment. No stricter type-I bound is claimed.
+
+\section{Exact Calculation for the Permutation Family}\label{app:dp}
+\subsection{Likelihood and induction}
+At state $(u,s,d_0,d_1,d_2)$, $u$ is the number of inputs seen once, $s$ of them positive, and $d_a$ the number seen twice with $a$ successes. Put $v=\sum_a d_a$. The time, coverage and repeats are $u+2v,u+v,v$, respectively. Let $x_h,y_h$ be the two observation probabilities under world $h$. For a specific ordered response pattern on one row write
+\[
+ P_{k,a}^{(h)}(z)=x_h^a(1-x_h)^{k-a}+z y_h^a(1-y_h)^{k-a}.
+\]
+For a path ending at the state, omitting action probabilities, its likelihood is
+\begin{equation}
+ L_h=\frac{[z^{H_*}](1+z)^{J-u-v}(P_{1,1}^{(h)}(z))^s(P_{1,0}^{(h)}(z))^{u-s}
+               \prod_{a=0}^{2}(P_{2,a}^{(h)}(z))^{d_a}}{\binom J{H_*}}.
+ \label{eq:orbit}
+\end{equation}
+The coefficient selects exactly $H_*$ high rows. The polynomial for a mixed doubleton corresponds to one ordered pair, so it carries no factor of two. Given the state, unseen rows and the two groups of singles are separately exchangeable. An opening increases $u$ by one and adds the response to $s$. A repeat of a singleton with first label $b$ decreases $u$ by one, decreases $s$ by $b$, and increases $d_{b+Y}$ by one. Remove transitions violating the caps or making completion infeasible.
+
+At the terminal time set $W=\min(L_0,L_1)/2$. At earlier times take the minimum, over legal actions, of the sum of the two child values. For any fixed action the two children partition the paths from that history. The path likelihoods include the label probabilities already, so no extra probabilities multiply these values. Backward induction proves optimality. For a fixed plan with $u$ singles and $v$ doubletons the optimal terminal decision uses the same leaf loss. Sum it across states with multiplicity
+\[
+               \binom us\frac{v!}{d_0!d_1!d_2!}\,2^{d_1}.
+\]
+This counts positions of positive singles, doubleton types and the two orders for a mixed doubleton. If coverage is flexible for the fixed comparator, minimize over the allowed $u,v$.
+
+\begin{table}[h]
+\centering
+\caption{Exact minimax errors in percent, rounded only for presentation. All rows have a cap of two responses per input. Flexible coverage can depend on the response path.}
+\label{tab:orbit}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Source pair & $D$ & Fixed 40 & Adaptive 40 & Best fixed split & Flexible adaptive\\
+\midrule
+$.05,.55$&1.5&29.620&28.445&27.250&27.105\\
+$.05,.55$&4&3.896&3.151&2.048&2.027\\
+$.05,.90$&4&17.366&15.604&7.808&7.808\\
+$.30,.50$&4&.533&.520&.480&.480\\
+$.40,.40$&1.5&21.836&21.836&21.836&21.836\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For rational $x_h,y_h$, let $q_h$ be a common denominator. The denominator of each terminal likelihood divides $\binom J{H_*}q_h^B$. We use a common multiple for both worlds and carry out the recursion on integer numerators. Full fractions are in the supplement. A second routine explicitly enumerates high-row assignments and individual arm choices with memoization on per-row counts. The resulting fractions agree exactly in nine small games. If $x=y$ both policies reduce to the simple binomial likelihood test, an additional check.
+
+\subsection{General finite lists of nuisances}
+The symmetry reduction is optional for small problems. For a finite list of joint observation means, a linear program gives the exact value over randomized history policies. Retain every feasible state $s=(f_i,a_i)_{i=1}^J$ of failure and success counts. Write $s^{iy}$ for appending response $y$ at row $i$. Let $x_{si}$ be the nonnegative action flow at an internal state and $z_{sh}$ the nonnegative flow making decision $h$ at a leaf. Require outgoing flows at every state to sum to
+\[
+ F_s=\one\{s=0\}+\sum_{u,i,y:\ u^{iy}=s} x_{ui}.
+\]
+For each listed pair $\theta$ impose
+\[
+ \frac12\sum_{\text{leaves }s}\big(z_{s1}L_{s0}+z_{s0}L_{s1}\big)\le v,\qquad
+ L_{sh}=\prod_i\theta_{hi}^{a_i}(1-\theta_{hi})^{f_i}.
+\]
+Minimize $v$. To see exactness, sum products of action probabilities over all histories ending at the same state, including the outgoing choice. This gives the flows. All compatible paths share the same likelihood factor for each nuisance and world. Conversely, choose outgoing actions in proportion to the flows at any reached state. Induction gives the required aggregate flows and thus all the same risks. This program grows rapidly and is not used to claim a continuous-ball optimum in the benchmarking study.
+
+\section{Experimental Details}\label{app:benchmark}
+\subsection{Feature matrices and synthetic laws}
+We used the breast cancer, diabetes, digits, iris and wine matrices bundled with scikit-learn. Original outcome labels were discarded. All features were standardized using the complete fixed matrix after dropping zero-variance columns. Matrices with more than 16 columns were reduced to 16 principal components with the random state fixed at zero. This is an experiment with known feature geometry. It is not a prospective evaluation of a fitted medical or other domain model.
+
+Let $X$ denote the processed matrix with columns standardized again for generating the conditional. For each matrix and seed, we formed a linear score $Xw$ or a nonlinear score $\tanh(XW/\sqrt d)v$, where $d$ is the feature dimension, $W$ has 32 columns and all weights are independent standard normal draws. After standardizing this scalar score to obtain $z_i$, we used $p_i=\operatorname{logit}^{-1}(A z_i+b)$. Nested scalar root searches set the mean of $p_i$ to $1/2$ and that of $|p_i-1/2|$ to $.3$, yielding a mean Bayes accuracy of $.8$ on the whole matrix. These identities are checked in the code. We set $D=\pi/(1-\pi)$ for $\pi\in\{.60,.80\}$.
+
+\paragraph{Shared support.}
+Draw source indices uniformly with replacement from the whole matrix. The target index law is proportional to $1+(D-1)p_i$ on that same matrix. The common source prior is $1/2$. Under world 1 the class prior is exactly $\pi$ and the two class-conditional feature laws match those of the source. The implementation checks the two identities in Appendix~\ref{app:embed}.
+
+\paragraph{Split support.}
+Independently for each draw, permute the processed rows and use the first half as the source pool, or the first $60\%$ for matrices of at least 800 rows, rounding down. The remaining rows form the target pool. Source sampling is uniform within its pool and target sampling again uses weights $1+(D-1)p_i$ within the target pool. These are direct categorical draws with replacement. The parameter $\pi$ indexes the conditional tilt here and need not equal the actual target class fraction. This is a conditional stress experiment with disjoint training and target index pools. We make no claim of exact label shift between those pools.
+
+\subsection{Working models and allocations}
+Each source sample contains 1,400 draws with independent Bernoulli responses. We fit a logistic regression using the source sample's own feature standardization and the scikit-learn settings $C=1$, L-BFGS, tolerance $10^{-10}$ and maximum 5,000 iterations. We clip fitted probabilities to $[10^{-10},1-10^{-10}]$. For each tilt we sample 1,000 unlabeled target rows, then deduplicate by feature value. All evaluated lists contain at least 74 distinct inputs. The shift estimator uses scores $G_i$ before deduplication, the sample source success fraction $\hat s$ and feature multiplicities $c_j$. With grid $d_\ell=.05\ell$, $1\le\ell\le60$, set
+\[
+ n_{\mathrm{eff}}=\frac{(\sum_jc_j)^2}{\sum_jc_j^2},\qquad
+ z_\ell=n_{\mathrm{eff}}\left[\frac{1}{1000}\sum_i \psi_{d_\ell}(G_i)-\psi_{d_\ell}(\hat s)\right]-\log d_\ell,\qquad
+ \hat d=\frac{\sum_\ell d_\ell e^{z_\ell}}{\sum_\ell e^{z_\ell}}.
+\]
+This is a working estimate with positive orientation and no lower confidence guarantee. The endpoint ratio $R$ used by Algorithm~\ref{alg:block} does not enter the continuous-score benchmark. None of the benchmark conclusions depends on verifying an error ball for the fitted scores.
+
+For fixed replication counts, rank distinct inputs by $U_i(\hat d)$. Take the top 20, 30 or 60 inputs and repeat each three, two or one time, respectively. The 40-input baseline gives the first 20 two labels and the next 20 one label. The ranking-only change uses $U_i(.8\hat d)$ with these same counts. The counts-only change uses \eqref{eq:design} at $s=\hat d$ and $\gamma=2$. The primary joint rule uses both changes. The ranking scale and penalty were informed by earlier exploratory experiments using different seed identifiers. The protocol, rule and comparison were fixed in the accompanying implementation before the new seed run. This is a local design record, not an external preregistration.
+
+For a fixed selected count vector $n_i$ and world $h$, extract the count distribution from
+\[
+       \prod_i(1-\theta_{hi}+\theta_{hi} z)^{n_i}.
+\]
+The implementation convolves these factors and compares to $\lfloor\sum_i n_i\psi_{\hat d}(g_i)/\hat d+10^{-12}\rfloor$. Ties go to world 0. The true probabilities enter the data generator and the evaluation of frozen plans only. A reversal is recorded if $\sum_i n_i p_i$ exceeds the real-valued fitted threshold or $\sum_i n_iQ_D(p_i)$ is strictly below it.
+
+\subsection{Uncertainty and sensitivity}
+For each combination of five matrices and two generator families use 24 independent conditional seeds numbered 301 through 324 and three draws per seed. Average both target settings equally within each seed. Each protocol has 240 conditional clusters. For a contrast, compute the within-seed paired difference, resample 24 clusters with replacement in each matrix-family stratum and average the ten strata. We give percentile intervals over 10,000 resamples. No multiplicity adjustment is applied to the secondary contrasts. The intervals do not reflect uncertainty from choosing new feature matrices, shift mechanisms, or replication protocols.
+
+\begin{table}[h]
+\centering
+\caption{Conditional comparison by shift parameter. Risks are percentages and changes are in percentage points. Entries use the same test cutoff formula.}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Support & $\pi$ & Baseline & Joint & Change & Paired 95\% interval\\
+\midrule
+Split&.60&26.751&26.535&$-.216$&$[-.338,-.088]$\\
+Split&.80&3.877&3.562&$-.316$&$[-.429,-.208]$\\
+Shared&.60&24.362&24.283&$-.079$&$[-.194,+.035]$\\
+Shared&.80&1.326&1.190&$-.136$&$[-.221,-.069]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Sensitivity to unequal replication and its penalty. $m=40$ in the second row fixes exactly 40 first visits and 20 additional visits, allowing more than one additional visit per input. The other rows let coverage vary.}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Split support}&\multicolumn{2}{c}{Shared support}\\
+Design & Risk (\%) & Mean rows & Risk (\%) & Mean rows\\
+\midrule
+$\gamma=1$ &15.173&36.1&12.744&46.5\\
+$\gamma=2,\ m=40,\ r=20$ &15.188&40.0&12.787&40.0\\
+$\gamma=2$ &15.048&42.0&12.737&51.5\\
+$\gamma=4$ &15.134&48.4&12.760&55.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Directional errors.}
+On split support the baseline errors in worlds 0 and 1 average $15.66\%$ and $14.96\%$, respectively. The joint rule gives $15.53\%$ and $14.57\%$. On shared support the corresponding pairs are $(13.85\%,11.84\%)$ and $(13.82\%,11.65\%)$. The reversal differences in percentage points are $-.625$ with interval $[-1.528,.347]$ on split support and $-.417$ with interval $[-1.250,.417]$ on shared support.
+
+\paragraph{Separate synthetic calculations.}
+For Figure~\ref{fig:reversal}, condition on $A$, the number of nonzero rows among $B/4$ sampled rows. It is hypergeometric with population size 1,200 and 900 nonzero rows, or 1,200 in the accurate-score comparison. The total successes conditional on $A$ are binomial with $4A$ trials. The polynomial score sum conditional on $A$ is the convolution of $A$ independent row scores and a shift by the zero-row contribution. For Figure~\ref{fig:mix}, use \eqref{eq:four} at the middle level of the three-level template ($w=1/2$, $g=\alpha=1/2$, $\rho=123/1040$ at $R=4$). For each selected law we convolve the two binomial masses and sum the pointwise minima to obtain the overlap. These calculations do not simulate response noise.
+
+\paragraph{Reproducibility.}
+The supplement contains the implementation, rational certificates, exact decision risks, conditional task rows and paired summaries. It includes deterministic checks against enumeration of individual arm choices and latent assignments, brute-force integer allocations, direct enumeration of count probabilities, and fresh reconstruction of selected seed batches. All experiments run on CPU without fitted model downloads. See the supplement for the software versions and commands.
+

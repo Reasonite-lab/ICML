@@ -1,0 +1,380 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\kl}{\operatorname{kl}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\Ber}{\operatorname{Bern}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\logit}{\operatorname{logit}}
+\icmltitlerunning{When Are Repeated Labels Necessary for Shift Diagnosis?}
+\begin{document}
+\twocolumn[
+\icmltitle{When Are Repeated Labels Necessary for Shift Diagnosis?}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlkeywords{shift diagnosis, minimax testing, repeated observations, active queries}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+An auditor who can request independent outcomes at a fixed input must decide when to visit a new input and when to return. We study binary tests of unchanged conditional probabilities against a common positive odds shift, allowing an average absolute error in the supplied source scores. For a fixed finite set of score levels with an interior mixing condition, we identify a critical radius and prove that near it the minimax error exponent has order $h^2\min\{m,r\}$, where $h$ is the distance below the radius and $m,r$ bound distinct inputs and additional visits. The repeat lower bound holds even if all first outcomes are free, and a test based on bounded polynomials matches the rate without knowing the shift magnitude. At 60 labels, an exactly solvable family quantifies the gain from choosing repeats adaptively, while a separate allocation heuristic yields small reductions in average error on five semi-synthetic benchmarks.
+\end{abstract}
+
+\section{Introduction}
+
+A simulator can run another trial at an existing configuration or start a new one. An auditor of a stochastic service can repeat a request or select a different request. In both cases, a second response probes variation that a single response at each input can hide. How much of a label budget must be reserved for repeats if the auditor's model of the original system is imperfect?
+
+Consider a binary outcome. The auditor has a source score $g$ and wants to distinguish an unchanged conditional law from a multiplicative change in the odds. If $g$ were exact and the multiplier known, the fitted log likelihood ratio would have the correct expected sign in each world. Under misspecification, the evidence can instead accumulate in favor of the wrong world. Figure~\ref{fig:reversal} illustrates this failure on a fixed population. The two tests use exactly the same responses.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/reversal.png}
+\caption{More labels can amplify a wrong decision. All scores are $1/2$, but one quarter of the true source probabilities are zero. The odds multiplier is four. Both rules take four responses per selected input. The polynomial rule uses the number of successes within each input. Section~\ref{sec:experiments} also gives the cost of this robustness with accurate scores.}
+\label{fig:reversal}
+\end{figure}
+
+We condition on the input pool and the information used to produce the scores. This isolates two possible explanations for the labels on that pool. The first preserves the source conditional as under covariate shift. The second changes it as under binary label shift. The conditional experiment applies when a fresh response at the same input is meaningful. Reading a stored label twice provides no such response. Nor can these two hypotheses cover arbitrary changes in the conditional distribution.
+
+Our main result separates the number of first visits from the number of additional visits. A total sample lower bound alone allows an arbitrarily unbalanced split. We show that, near a precisely defined identification boundary, either resource can be the bottleneck. The challenging direction gives the auditor every first response before it chooses any repeats. The construction keeps the nuisance inside the error ball for every realization, at the cost of introducing dependence across rows. We control this dependence after arbitrary adaptive choices.
+
+We also give an explicit test that achieves the joint rate and a finite calculation that quantifies the value of choosing the repeat locations. These results address different practical questions. The rate controls worst-case error close to a boundary. The finite calculation asks how much adaptation can help at a fixed horizon. Finally we measure what a computationally inexpensive allocation buys when the same fitted likelihood rule is used for every allocation.
+
+\section{Related Work}
+
+\paragraph{Shift diagnosis.}
+Prior adjustment under label shift rescales posterior odds \citep{saerens}. Black-box and likelihood-based approaches estimate changing class proportions under assumptions on class conditionals and calibration \citep{lipton,garg}. Active learning under label shift studies the cost of obtaining a predictor \citep{zhao}. Shift identification can also use information in the unlabeled distribution to separate prevalence, covariate and mixed shifts \citep{roschewitz}. Here the marginal input law is held fixed between worlds. The estimand is the world generating new conditional outcomes.
+
+\paragraph{Controlled and robust testing.}
+Robust probability ratio tests account for neighborhoods of distributions \citep{huber}. Controlled sensing optimizes information acquisition across actions \citep{control}. Active sequential two-sample testing selects expensive group labels given inexpensive features \citep{li}. Our uncertainty budget couples the available inputs, and a latent probability is reused on each return. We study a hard horizon and paired average error, with distinct constraints on opening an input and revisiting it.
+
+\paragraph{Learning from repeated trials.}
+Recovering a population of Bernoulli parameters from short sequences leads to moment methods and polynomial approximation \citep{tian,vinayak}. \citet{lee} give adaptive sample bounds for estimating the proportion of positive coins from separated populations. Here the target is a binary decision under a shared odds transformation. We require a bound on additional trials after revealing an entire first round in a population of fixed composition. The resulting conditional law is a weighted fixed-size sample, a classical object in survey sampling \citep{chen}. Our proof uses its sensitivity to both the quota and the weights.
+
+\section{Conditional Experiment}
+\label{sec:model}
+There are $J$ distinguishable inputs. Input $i$ has a frozen score $g_i\in(0,1)$ and unknown source probability $p_i$. Assume
+\begin{equation}
+ C(p)=J^{-1}\sum_{i=1}^J |p_i-g_i|\le\eps.
+ \label{eq:ball}
+\end{equation}
+An action selects any input. Conditional on its index, the two possible Bernoulli means are
+\begin{equation}
+ \theta_{0i}=p_i,\qquad \theta_{1i}=Q_D(p_i)
+ =\frac{Dp_i}{1+(D-1)p_i}.
+ \label{eq:tilt}
+\end{equation}
+All potential responses are independent given the parameters. The common $D\ge R>1$ is unknown. The lower bound $R$ and the direction are given in the theory. Additional information about $p$ beyond \eqref{eq:ball} is excluded. Appendix~\ref{app:embed} relates this conditional formulation to complete label-shift populations.
+
+A policy $\pi$ spends $B$ labels. Every path has at most $m$ distinct inputs and at most $r$ queries beyond first visits. Thus the realized coverage $M$ satisfies $B-r\le M\le m$. We assume $1\le m\le B\le J$, $0\le r\le B$, $m+r\ge B$. Shorter paths can be padded with ignored draws. If $m+r=B$, both constraints are attained on every path. For error probabilities $e_0,e_1$, define
+\begin{align}
+ \risk(\pi)&=\sup_{C(p)\le\eps,\,D\ge R}
+ \frac{e_0(\pi,p)+e_1(\pi,p,D)}2,\\
+ V_{B;m,r}&=\inf_{\pi}\risk(\pi).
+ \label{eq:risk}
+\end{align}
+The two errors share the same nuisance. Policies may randomize and adapt to the full history. A target on \eqref{eq:risk} does not specify a significance level for either world.
+
+\subsection{Where the fitted likelihood fails}
+For a fixed design with counts $n_i$, let $S$ denote the total number of successes. Given a working log multiplier $d>0$, write
+\begin{equation}
+ L_d=dS-\sum_i n_i\psi_d(g_i),\quad
+ \psi_d(x)=\log(1+x(e^d-1)).
+ \label{eq:LR}
+\end{equation}
+The rule declares world 1 when $L_d>0$. Its expected signs are strictly correct exactly when the fitted count threshold lies strictly between the two true mean counts. This follows by taking expectations in \eqref{eq:LR}. A strict failure of one of these inequalities in the opposite direction will be called a reversal.
+
+For example, let $g_i=1/2$ and $D=e^d=4$. Let one quarter of the source probabilities be zero and the rest $1/2$. Under uniform sampling the mean in world 1 is $0.60$, below the fitted threshold $\log(2.5)/\log 4\simeq0.661$ per label. Uniformly sampling an increasing number of distinct rows with a fixed number of observations per row makes this error approach one in world 1. Yet $\eps=0.125$ is strictly below the boundary $0.15$ derived next.
+
+\section{A Joint Minimax Bound}
+\label{sec:theory}
+Fix a finite template of distinct score levels $g_j$ with positive rational fractions $w_j$ summing to one. Pool sizes satisfy $Jw_j\in\mathbb N$. Indices $j$ denote levels, while $i$ denotes a row. Rows at a level may have different posteriors. Put $H=Q_{1/R}$ and $b_j=Q_R(g_j)$. Write
+\[
+ a_j=g_j-H(g_j),\quad \beta_j=b_j-g_j.
+\]
+Both $a_j$ and $\beta_j$ are positive.
+
+\subsection{Boundary geometry}
+A high row has observed mean $b_j$ and a low row has observed mean $g_j$. To explain a high row in world 0 costs $\beta_j$, and to explain a low row in world 1 at $D=R$ costs $a_j$. For fractions $z_j$ of high rows define
+\begin{align}
+ A(z)&=\sum_j w_j z_j\beta_j,\notag\\
+ C_1(z)&=\sum_j w_j(1-z_j)a_j,\notag\\
+ \rho&=\min_{z\in[0,1]^q}\max\{A(z),C_1(z)\},
+ \label{eq:rho}
+\end{align}
+where $q$ is the number of levels. Equivalently,
+\begin{equation}
+ \rho=\max_{\lambda\in[0,1]}\sum_j w_j
+       \min\{\lambda\beta_j,(1-\lambda)a_j\}.
+ \label{eq:dual}
+\end{equation}
+The continuous fractions describe a relaxation of a finite population. This distinction matters at equality.
+
+\begin{proposition}\label{prop:geometry}
+Let $\rho_J$ be the smallest radius at which the feasible vectors of observed means from the two worlds intersect. Then
+\[
+  \rho\le\rho_J\le\rho+J^{-1}\max_j\max(a_j,\beta_j).
+\]
+An optimizer of \eqref{eq:rho} is obtained by filling fractions from zero to one in decreasing order of $a_j/(a_j+\beta_j)$ until $A=C_1$. At most one level is fractional.
+\end{proposition}
+\begin{proof}
+For any common vector let $p$ be the alternative source. Clip $p_i$ to $[H(g_i),g_i]$ and take $D=R$. This decreases or preserves both costs. Below the interval the new observed cost is zero. Otherwise the new observed mean lies between $g_i$ and the old one. Parameterize the clipped value by $g_i-(1-z_i)a_i$. The source cost is $(1-z_i)a_i$. Concavity of $Q_R$ lower bounds the observed cost by $z_i\beta_i$. Averaging within levels proves the relaxation.
+
+Express the maximum of costs as a maximum over a convex mixing weight and exchange the two optimizations by bilinear minimax. This gives \eqref{eq:dual}. The filling rule balances the costs and minimizes their weighted sum at the ratio of the last level filled, proving optimality. Rounding its high count to an integer changes either cost by at most the displayed correction. At the endpoints the chord is exact.
+\end{proof}
+
+\paragraph{Interior mixing condition.}
+We require the filling rule to stop strictly inside one level, called the mixed level. Thus $0<z_*<1$ there. All single-level templates satisfy this condition. For a common $g$,
+\[
+ \rho=\frac{a\beta}{a+\beta}=\frac{R-1}{R+1}g(1-g).
+\]
+For levels $(1/4,1/2,3/4)$ with fractions $(1/4,1/2,1/4)$ the optimal high fractions are $(0,1/2,1)$ for all $R>1$. A template whose costs balance exactly between two levels can fail the condition.
+
+\subsection{Two necessary resources}
+\begin{theorem}[Joint minimax rate]\label{thm:rate}
+Fix $R>1$ and a template with an interior mixed level. Put $h=\rho-\eps$ and $N=\min(m,r)$. There are positive constants $c,C,c',C',h_0$, depending only on the template and $R$, such that for $0<h\le h_0$,
+\begin{equation}
+ c\exp(-CNh^2)\le V_{B;m,r}
+          \le C'\exp(-c'Nh^2).
+ \label{eq:rate}
+\end{equation}
+The upper bound holds for all fixed templates and $h>0$. The lower bound in terms of $r$ for small $r$ holds even if all $J$ first responses are supplied for free.
+\end{theorem}
+In particular, for a sufficiently small target error $\delta$, each resource must have order at least $h^{-2}\log(1/\delta)$ and sufficiently large multiples of that order suffice when feasible. This conclusion concerns rates. It does not select a unique split for 60 labels.
+
+If $\eps\ge\rho_J$, a common observed vector forces $V_{B;m,r}\ge1/4$. Indeed, the corresponding null and alternative errors sum to one, and each is at most $2\risk(\pi)$ even though the nuisances differ. At $\eps=\rho$ the lower bound in \eqref{eq:rate} extends by monotonicity, with a potentially smaller constant. Thus $\rho$ is the critical radius for consistency as both resources grow along the specified templates.
+
+\begin{corollary}[Perturbed scores]\label{cor:perturb}
+Let $\tilde g$ be a fixed template as in Theorem~\ref{thm:rate}, replicated to $J$ rows, and let $g$ be any deterministic array. Set $\tau=J^{-1}\sum_i|g_i-\tilde g_i|$ and $h=\rho(\tilde g)-\eps$. If $\eps\ge\tau$, $\tau<h$ and $h+\tau\le h_0$, then
+\[
+ c e^{-C N(h+\tau)^2}\le V_{B;m,r}(g)
+    \le C'e^{-c' N(h-\tau)^2}.
+\]
+\end{corollary}
+\begin{proof}
+The ball at $\tilde g$ of radius $\eps-\tau$ is contained in the ball at $g$ of radius $\eps$, which in turn is contained in the ball at $\tilde g$ of radius $\eps+\tau$. For fixed arrays, the set of all history policies is the same. Apply monotonicity and Theorem~\ref{thm:rate}.
+\end{proof}
+Thus every score may be distinct if the mean perturbation is at most a fixed fraction of the margin. To implement the upper bound with a public grouping, charge the grouping error $\tau$ to the budget. Keeping the original radius after grouping could invalidate the guarantee.
+
+\paragraph{Scope of the neighborhood.}
+Farther from the boundary, the value of a repeat can change completely. For a single level $g$, let $b=Q_R(g)$. Under world 0 the mean of a uniformly sampled label is at most $g+\eps$. Under world 1 it is at least $b(1-\eps/g)$. Indeed concavity bounds $Q_R$ below its value at $g$ by the chord from 0 to $g$, and monotonicity handles larger $p$. Thus when
+\[
+              \eps<\rho_1:=\frac{g(b-g)}{b+g}
+\]
+a sample of distinct inputs alone admits exponentially vanishing error by thresholding at the midpoint. This uses the same without-replacement argument as the upper bound below. Since $a/\beta>g/b$, we have $\rho_1<\rho$. At $g=.5,R=4$, $\rho_1=.11538\ldots$ and $\rho=.15$. The example in Figure~\ref{fig:reversal} lies strictly between them.
+
+\subsection{Why seeing all first responses can be insufficient}
+Here we give the lower-bound construction. Appendix~\ref{app:lower} proves the conditional information bounds. On every level except the mixed one, keep the endpoint observations in Proposition~\ref{prop:geometry} identical across worlds. On the mixed level abbreviate $g,b,a,\beta,w$ and put $n=Jw$, $\alpha=z_*$. The remaining within-level allowances in worlds 0 and 1 are
+\[
+ E_0=\alpha\beta-h/w,\qquad
+ E_1=(1-\alpha)a-h/w.
+\]
+Take $u=\lfloor n E_0/\beta\rfloor/n$. In world 0, uniformly permute $nu$ rows of mean $b$ and the remainder of mean $g$. In world 1, use a fraction $v$ of high rows of mean $b$ and move the low mean to $g-d$. Matching first means requires
+\begin{equation}
+ d=\beta(v-u)/(1-v).
+ \label{eq:match}
+\end{equation}
+The odds transform provides the key identity. For $\kappa=(R-1)/(R-(R-1)g)$ the alternative source cost on this level equals
+\begin{equation}
+ (1-v)[g-H(g-d)]=\frac{(1-u)a}{1+\kappa d}.
+ \label{eq:discount}
+\end{equation}
+At $d=0$ the right side exceeds $E_1$. Increasing $d$ reduces it while \eqref{eq:match} fixes the first mean. Choose the smallest feasible count $nv$. For small $h$ and large $J$, $|v-u|+d=O(h+1/J)$, and all probabilities stay away from the endpoints. Every permutation satisfies its respective error constraint.
+
+Matching a marginal does not make the first responses independent after permutation. Nonetheless, the two laws of the whole first round have a constant overlap on central counts. Given such a first round, we reveal a row's type for free the first time it is repeated. The hidden high rows have a weighted fixed-size distribution. The two quotas differ by $n(v-u)$ and their log weight ratios differ by $O(d)$. We show that any chosen hidden row has a high-type probability differing by only $O(h+1/J)$ between the two worlds, uniformly over common histories with sufficiently few repeats. The Kullback--Leibler (KL) divergence per repeat is therefore $O((h+1/J)^2)$. This proves the repeat obstruction even under adaptive selection.
+
+A second construction keeps the same two observed means in both worlds but varies the high fraction. Revealing a type at first visit then makes repeats uninformative. A two-point bound on total queries covers the remaining regime where both budgets are proportional to $J$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/overlap.png}
+\caption{The matched construction on the three-level template with $R=4$. Solid curves use $h=.005$ and dashed curves $h=.010$. Blue uses all first labels. Green uses the count of rows with two successes after observing each mixed row twice. The horizontal axis is the size of the mixed level. These are simple-mixture testing errors, not the paired minimax value.}
+\label{fig:mix}
+\end{figure}
+
+\section{A Test Attaining the Rate}
+\label{sec:upper}
+A repeated label permits a nonlinear statistic of the row probability. The following polynomial makes that nonlinearity useful uniformly over the unknown shift magnitude.
+
+\begin{lemma}[Row certificate]\label{lem:cert}
+For each $g\in(0,1)$ with $a=g-H(g)$, $b=Q_R(g)$ and $\beta=b-g$, a finite-degree polynomial $f$ satisfies
+\begin{equation}
+ \beta-\frac{\beta}{a}\big[g-H(y)\big]_+
+       \le f(y)\le |y-g|,\quad 0\le y\le1 .
+ \label{eq:sandwich}
+\end{equation}
+\end{lemma}
+The proof in Appendix~\ref{app:poly} preserves the contacts at $g$ and $b$ during approximation. A generic uniform approximation with an additive error would lose resolution as $h$ tends to zero.
+
+Let $\lambda$ maximize \eqref{eq:dual}. Define
+\[
+ \sigma_j=\min\{\lambda,(1-\lambda)a_j/\beta_j\}.
+\]
+Write $f_j$ in the Bernstein basis of common degree $k\ge2$, with coefficients $c_{j\ell}$. If $K$ successes are obtained from $k$ independent responses at a row of level $j$, then $Z=\sigma_j c_{jK}$ has expectation $\sigma_j f_j(y)$ given its observed mean $y$. The entire test uses only scores, the error budget, the multiplier bound and the responses.
+
+\begin{algorithm}[t]
+\caption{Uniform block test with hard budgets}
+\label{alg:block}
+\begin{algorithmic}[1]
+\STATE Compute $\rho,\lambda,\sigma_j,c_{j\ell}$ as above.
+\STATE $s\gets\lfloor\min\{m,r/(k-1),B/k\}\rfloor$.
+\IF{$s=0$}
+\STATE Use a fair coin and pad the budget.
+\ELSE
+\STATE Sample $s$ distinct rows uniformly.
+\FOR{each sampled row $i$ with level $j$}
+\STATE Take $k$ fresh responses and count successes $K_i$.
+\STATE Set $Z_i\gets\sigma_j c_{jK_i}$.
+\ENDFOR
+\STATE Use world 1 if $\overline Z>\lambda\eps+h/2$.
+\STATE Fill any unused budget with ignored legal queries.
+\ENDIF
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proof}[Upper bound in Theorem~\ref{thm:rate}]
+In world 0 the population mean of $Z$ is at most $\lambda\eps$. In world 1, $H(Q_D(p_i))\ge p_i$ by $D\ge R$. The lower inequality of \eqref{eq:sandwich} gives population mean at least
+\[
+ \sum_j w_j\sigma_j\beta_j-(1-\lambda)\eps
+   =\lambda\eps+h.
+\]
+The same threshold separates both worlds. Let $M_0=\max_{j,\ell}|\sigma_j c_{j\ell}|$. Sampling without replacement and Hoeffding's bound \citep{hoeffding} give each error at most $\exp(-sh^2/(8M_0^2))$. Appendix~\ref{app:poly} verifies this step for nonidentically distributed responses. Since $s\ge N/k-1$ and $k$ is fixed, the upper bound follows. A partial plan within both caps can always be extended: open rows until either the horizon or the coverage cap is reached, then repeat.
+\end{proof}
+
+\paragraph{Computing certificates.}
+On $[0,g]$, $[g,b]$ and $[b,1]$, multiply the lower inequality by the positive denominator of $H$. Requiring every Bernstein coefficient of each slack to be nonnegative gives a sufficient linear program. We minimize a bound on the absolute coefficients, recover a rational vertex, and verify every inequality exactly. Failure of this sufficient test at any particular degree need not imply impossibility. For the three-level template it succeeds at common degrees four and five for $R=1.5$ and $4$, respectively.
+
+\section{What Can Adaptation Buy at 60 Labels?}
+\label{sec:exact}
+To isolate the value of selecting repeats, consider a structured family with a known multiset of $J-H_*$ source probabilities $x$ and $H_*$ probabilities $y$. The assignment to inputs is arbitrary and unknown. Take $D$ known and allow at most two responses per row. This extra information and cap define a separate finite experiment.
+
+\begin{proposition}\label{prop:orbit}
+Uniform random assignment is least favorable. The exact minimax risk, with either fixed or flexible coverage, is computable by a recursion with at most $(B+1)^5$ count states.
+\end{proposition}
+\begin{proof}
+Uniform average risk lower bounds worst risk. Randomly permuting the inputs before using a Bayes-optimal policy equalizes the risk across assignments at this average. Keep the number of singles, the number of positive singles, and the three counts of doubletons with zero, one or two positives. By symmetry these counts determine the two path likelihoods up to factors common to both worlds. The policy may open a row, repeat a negative single, or repeat a positive single. Use the smaller half-likelihood at a leaf and minimize the sum of child values over legal actions elsewhere. Appendix~\ref{app:dp} gives the likelihood and the fixed-plan comparator.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/orbit.png}
+\caption{Exact 60-label risks with 30 probabilities $.05$ and 30 probabilities $.55$, at $D=1.5$. Each point fixes coverage on every path. Both policies optimize the terminal decision. At 40 distinct inputs the adaptive policy saves 1.176 percentage points.}
+\label{fig:orbit}
+\end{figure}
+
+With $B=J=60$ and $H_*=30$, the two-response cap forces the same numbers of singles and doubletons for any fixed coverage. Figure~\ref{fig:orbit} shows that their identities matter. At 30 or 60 distinct rows, every row used is queried equally often and the gap vanishes. If coverage may vary by path, the optimal risk is $27.105\%$, compared with $27.250\%$ for the best fixed design in this example. More detailed comparisons appear in Appendix~\ref{app:dp}.
+
+\section{Experiments}
+\label{sec:experiments}
+We distinguish three questions. Can a repeated-label statistic correct a wrong likelihood direction? Does the lower-bound pair actually hide information in a finite first round? And does varying coverage help when scores are estimated and the terminal rule is held fixed?
+
+\subsection{Reversal under accurate and inaccurate scores}
+For the reversal example of Section~\ref{sec:model}, the degree-four Bernstein coefficients
+\[
+ (c_0,c_1,c_2,c_3,c_4)=(46,-21,-31,46,40)/100
+\]
+satisfy Lemma~\ref{lem:cert}. Here $\sigma=\lambda=1/2$. Algorithm~\ref{alg:block} declares world 1 when the average \emph{unscaled} coefficient exceeds $.15$. In contrast to the total count, this statistic treats four failures and two successes very differently. Four failures may indicate an input with a probability near zero in both worlds.
+
+Take $J=1{,}200$. Draw $B/4$ distinct rows uniformly and use four responses per row for both rules. We evaluate their distributions by conditioning on the hypergeometric number of nonzero rows and convolving the row statistics. The average error at $B=60$ falls from $35.67\%$ for the fitted likelihood ratio to $19.77\%$ for the polynomial test. At $B=1{,}200$ the corresponding risks are $49.95\%$ and $2.06\%$ (Figure~\ref{fig:reversal}). The robust test has a substantial cost. At $B=60$ on the same misspecified population its false positive probability is $38.78\%$, versus $0.016\%$ for the likelihood rule. On a second population with all source probabilities exactly $1/2$, its balanced error is $4.79\%$ versus $0.58\%$ for the likelihood rule.
+
+\subsection{A finite check of the lower-bound construction}
+On the three-level template, only the mixed level differs between the selected worlds. With $n$ mixed rows, the count of positive first responses is the sum of independent binomials for high and low rows. Given the count, the order is uniform. Thus the optimal equal-prior error on the entire first round is half the overlap of the two count laws. For comparison we replace a single success by the event of two successes on the same row, which squares each observation probability. This second count need not be sufficient for all paired observations. At $n=2{,}400$ and $h=.010$, the first error is $47.20\%$, while the second is $0.74\%$ (Figure~\ref{fig:mix}). This calculation isolates two selected laws. Their source vectors differ, as permitted in a lower-bound argument.
+
+\subsection{A score-only allocation on heterogeneous pools}
+Algorithm~\ref{alg:block} uses a known error budget and can leave labels unused for inference. We also evaluate a practical design for continuous scores without such a budget. Its aim is to select useful inputs without concentrating exposure to a few fitted scores. Define
+\begin{align}
+ U_i(s)&=\frac{Q_{\exp(s)}(g_i)-g_i}{\tanh(s/4)},\\
+ F(n)&=\sum_i n_i U_i(s)-\frac{\gamma}{B}\sum_i n_i^2.
+ \label{eq:design}
+\end{align}
+The denominator normalizes the maximum gap to one. The penalty follows by replacing $U_i$ by $U_i-v_i$, adding $B\sum_i v_i^2/(4\gamma)$ and minimizing over $v_i\ge0$. This is a penalized sensitivity criterion. It does not optimize the testing risk in \eqref{eq:risk}.
+
+The integer optimum can be computed by marginal allocation \citep{greedy}. With a common row cap $K$, put $m_-=\max(1,B-r,\lceil B/K\rceil)$. Keep the $m$ largest utilities and allocate one label to each of the first $m_-$, assuming $m_-\le m$. A sorted optimum exists by exchanging any two inverted counts. Allocate the remainder to the largest available
+\[
+                 U_i(s)-\gamma(2n_i+1)/B .
+\]
+The increments decrease within each row. The largest remaining increments form valid prefixes, proving optimality. A priority queue after sorting takes $O(J\log J+B\log m)$ time.
+
+\paragraph{Protocol.}
+We use real feature matrices from five scikit-learn datasets \citep{sklearn} with synthetic linear and neural conditional laws. Each run uses 1,400 labeled source draws and 1,000 unlabeled target draws. The target budget is 60 new conditional labels. In the shared-support protocol the source distribution and a reweighted target population satisfy the exact label-shift identity in world 1. In the split-support protocol the training and target row pools are disjoint, and only the conditional odds relation is imposed. Appendix~\ref{app:benchmark} specifies the construction.
+
+A logistic regression supplies $g_i$. The working log shift $\hat d$ comes from unlabeled features and source data. The baseline ranks by $U_i(\hat d)$ and labels the first 20 twice and the next 20 once. The joint design uses $s=.8\hat d$, $\gamma=2$ and no binding caps beyond $B$. These choices were fixed from earlier development before the independently implemented evaluation reported here. All methods use \eqref{eq:LR} at the same $\hat d$. Allocation has no access to the generating probabilities. Conditional errors are integrated by Poisson-binomial convolution after selection.
+
+\begin{table}[t]
+\caption{Balanced error in percent with 60 labels. Parentheses give mean coverage. The two ablations isolate the change in ranking and in replication.}
+\label{tab:main}
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Design & Split & Shared\\
+\midrule
+20 triples &15.42 (20)&13.00 (20)\\
+30 pairs &15.29 (30)&12.92 (30)\\
+60 singles &15.63 (60)&12.88 (60)\\
+40-row baseline &15.31 (40)&12.84 (40)\\
+New ranking only &15.21 (40)&12.79 (40)\\
+Original rank, new counts &15.17 (42.0)&12.77 (51.5)\\
+Joint, cap of two &15.13 (44.6)&12.74 (51.6)\\
+Joint design &\textbf{15.05} (42.0)&\textbf{12.74} (51.5)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.}
+Each protocol includes $5\times2\times24\times3\times2=1{,}440$ tasks. Table~\ref{tab:main} weights the two nominal target proportions, $.60$ and $.80$, equally. Relative to the baseline, the joint design changes risk by $-0.266$ percentage points on split support (paired 95\% interval $[-0.352,-0.180]$) and $-0.107$ on shared support ($[-0.188,-0.036]$). The intervals reflect variation across simulation seeds conditional on these matrices. The protocols reuse seeds. Component gains are smaller, and the shared-support interval relative to changing the ranking alone includes zero.
+
+The joint design averages 60 distinct inputs for digits but only 25.6 for iris under split support. Its mean coverage is a poor prescription for a particular pool. Reversals decrease from $13.54\%$ to $12.92\%$ on split support. The difference interval spans zero. Improvements in mean risk alone do not certify the expected likelihood direction.
+
+\paragraph{What changes across tasks?}
+A fixed replication count makes sense when many rows have similar utilities. The joint objective favors additional visits when only a small part of the pool lies near the maximum of the fitted probability gap. The data show both regimes. Table~\ref{tab:data} also illustrates the limits of the observed improvement. On the shared wine population, the point estimate favors the baseline. On iris with split support, error decreases even though the proportion of reversals increases slightly.
+
+\begin{table}[t]
+\caption{Mean coverage and risk difference in percentage points by feature matrix. Differences are joint design minus the baseline on the same tasks.}
+\label{tab:data}
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ &\multicolumn{2}{c}{Split}&\multicolumn{2}{c}{Shared}\\
+Matrix & Rows & Change & Rows & Change\\
+\midrule
+Breast cancer&53.1&$-.217$&60.0&$-.128$\\
+Diabetes&44.2&$-.093$&59.4&$-.173$\\
+Digits&60.0&$-.180$&60.0&$-.161$\\
+Iris&25.6&$-.479$&38.1&$-.128$\\
+Wine&27.2&$-.361$&39.8&$+.053$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+Repeated labels can be indispensable even with access to every first response. Our lower bound relies on a mixed score level of positive mass. At a boundary between levels, the construction can lose its uniform control of posterior type probabilities. The rate for such templates, for general continuous score arrays, or for budgets much larger than the pool remains open. The constants can also deteriorate as scores approach the endpoints.
+
+The certificate and the score-only heuristic solve different problems. The first protects a conditional worst case given a credible error bound. The second yields modest average gains without measuring that bound. A practical direction is to develop designs that certify uncertainty on the selected inputs while using the remaining observations efficiently.
+
+\section*{AI Disclosure Statement}
+OpenAI ChatGPT with Codex was used extensively to develop the research questions, derive and revise proofs, search and summarize related work, implement and run the simulations and exact recursions, analyze outputs, produce figures, and draft and edit the manuscript. Checks included exact rational verification of the reported polynomial inequalities, exhaustive small-instance comparisons for the decision recursion and integer design, and deterministic reruns. These checks were also AI-assisted. The outcome generators in the experiments were specified mathematical models. No language model provided labels, predictions or judgments in the experiments.
+
+\section*{Impact Statement}
+The analysis concerns settings where a new outcome at the same input is scientifically meaningful. Repeating a fixed annotation or reusing correlated responses can lead to false confidence. In applications involving people, repeat queries can concentrate burden and selective sampling can miss poorly represented groups. The reported balanced errors do not guarantee protection against either type of mistake for any particular group.
+
+\bibliography{refs}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{appendix}
+\end{document}
+

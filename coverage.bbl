@@ -1,0 +1,110 @@
+\begin{thebibliography}{16}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Canonne(2022)]{canonne}
+Canonne, C.~L.
+\newblock A short note on an inequality between {KL} and {TV}.
+\newblock \emph{arXiv preprint arXiv:2202.07198}, 2022.
+
+\bibitem[Chen et~al.(1994)Chen, Dempster, and Liu]{chen}
+Chen, X.-H., Dempster, A.~P., and Liu, J.~S.
+\newblock Weighted finite population sampling to maximize entropy.
+\newblock \emph{Biometrika}, 81\penalty0 (3):\penalty0 457--469, 1994.
+
+\bibitem[Federgruen \& Groenevelt(1986)Federgruen and Groenevelt]{greedy}
+Federgruen, A. and Groenevelt, H.
+\newblock The greedy procedure for resource allocation problems: Necessary and
+  sufficient conditions for optimality.
+\newblock \emph{Operations Research}, 34\penalty0 (6):\penalty0 909--918, 1986.
+
+\bibitem[Garg et~al.(2020)Garg, Wu, Balakrishnan, and Lipton]{garg}
+Garg, S., Wu, Y., Balakrishnan, S., and Lipton, Z.
+\newblock A unified view of label shift estimation.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~33, 2020.
+
+\bibitem[Hoeffding(1963)]{hoeffding}
+Hoeffding, W.
+\newblock Probability inequalities for sums of bounded random variables.
+\newblock \emph{Journal of the American Statistical Association}, 58\penalty0
+  (301):\penalty0 13--30, 1963.
+
+\bibitem[Huber(1965)]{huber}
+Huber, P.~J.
+\newblock A robust version of the probability ratio test.
+\newblock \emph{The Annals of Mathematical Statistics}, 36\penalty0
+  (6):\penalty0 1753--1758, 1965.
+
+\bibitem[Lee \& Valiant(2021)Lee and Valiant]{lee}
+Lee, J. C.~H. and Valiant, P.
+\newblock Uncertainty about uncertainty: Optimal adaptive algorithms for
+  estimating mixtures of unknown coins.
+\newblock In \emph{ACM--SIAM Symposium on Discrete Algorithms}, pp.\  414--433,
+  2021.
+
+\bibitem[Li et~al.(2024)Li, Kadambi, Saidi, Ramamurthy, Dasarathy, and
+  Berisha]{li}
+Li, W., Kadambi, P., Saidi, P., Ramamurthy, K.~N., Dasarathy, G., and Berisha,
+  V.
+\newblock Active sequential two-sample testing.
+\newblock \emph{Transactions on Machine Learning Research}, 2024.
+
+\bibitem[Lipton et~al.(2018)Lipton, Wang, and Smola]{lipton}
+Lipton, Z., Wang, Y.-X., and Smola, A.
+\newblock Detecting and correcting for label shift with black box predictors.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, pp.\
+  3122--3130, 2018.
+
+\bibitem[Nitinawarat et~al.(2013)Nitinawarat, Atia, and Veeravalli]{control}
+Nitinawarat, S., Atia, G.~K., and Veeravalli, V.~V.
+\newblock Controlled sensing for multihypothesis testing.
+\newblock \emph{IEEE Transactions on Automatic Control}, 58\penalty0 (10),
+  2013.
+\newblock \doi{10.1109/TAC.2013.2261188}.
+
+\bibitem[Pedregosa et~al.(2011)Pedregosa, Varoquaux, Gramfort, Michel, Thirion,
+  Grisel, Blondel, Prettenhofer, Weiss, Dubourg, Vanderplas, Passos,
+  Cournapeau, Brucher, Perrot, and Duchesnay]{sklearn}
+Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel,
+  O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J.,
+  Passos, A., Cournapeau, D., Brucher, M., Perrot, M., and Duchesnay, {\'E}.
+\newblock Scikit-learn: Machine learning in {Python}.
+\newblock \emph{Journal of Machine Learning Research}, 12:\penalty0 2825--2830,
+  2011.
+
+\bibitem[Roschewitz et~al.(2024)Roschewitz, Mehta, Jones, and
+  Glocker]{roschewitz}
+Roschewitz, M., Mehta, R., Jones, C., and Glocker, B.
+\newblock Automatic dataset shift identification to support root cause analysis
+  of {AI} performance drift.
+\newblock \emph{arXiv preprint arXiv:2411.07940}, 2024.
+
+\bibitem[Saerens et~al.(2002)Saerens, Latinne, and Decaestecker]{saerens}
+Saerens, M., Latinne, P., and Decaestecker, C.
+\newblock Adjusting the outputs of a classifier to new a priori probabilities:
+  A simple procedure.
+\newblock \emph{Neural Computation}, 14\penalty0 (1):\penalty0 21--41, 2002.
+
+\bibitem[Tian et~al.(2017)Tian, Kong, and Valiant]{tian}
+Tian, K., Kong, W., and Valiant, G.
+\newblock Learning populations of parameters.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~30, 2017.
+
+\bibitem[Vinayak et~al.(2019)Vinayak, Kong, Valiant, and Kakade]{vinayak}
+Vinayak, R.~K., Kong, W., Valiant, G., and Kakade, S.
+\newblock Maximum likelihood estimation for learning populations of parameters.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, pp.\
+  6448--6457, 2019.
+
+\bibitem[Zhao et~al.(2021)Zhao, Liu, Anandkumar, and Yue]{zhao}
+Zhao, E., Liu, A., Anandkumar, A., and Yue, Y.
+\newblock Active learning under label shift.
+\newblock In \emph{International Conference on Artificial Intelligence and
+  Statistics}, pp.\  3412--3420, 2021.
+
+\end{thebibliography}
