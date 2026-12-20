@@ -4,6 +4,8 @@ This anonymous supplement contains the executable analyses, coefficients and tas
 
 The theoretical statements in the manuscript are conditional minimax results for fixed finite score templates. The semi-synthetic benchmark uses fixed scikit-learn feature matrices with their original labels discarded, so it is intended as a controlled stress test and not as a real-domain performance evaluation.
 
+The root source files are authoritative for the revised manuscript. Regenerate `coverage_project.zip` after checking out a revision if you need a bundled source archive.
+
 ## Reproduce
 
 Use Python 3.12 in a clean environment. Run from the directory with this file. The input features are bundled with scikit-learn. There are no remote model or dataset dependencies after package installation.
