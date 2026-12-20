@@ -2,6 +2,8 @@
 
 This anonymous supplement contains the executable analyses, coefficients and task-level results. The main benchmark is a self-contained independent implementation using fresh seeds. All reported label budgets count fresh independent conditional responses. No existing answer is copied to create a second observation.
 
+The theoretical statements in the manuscript are conditional minimax results for fixed finite score templates. The semi-synthetic benchmark uses fixed scikit-learn feature matrices with their original labels discarded, so it is intended as a controlled stress test and not as a real-domain performance evaluation.
+
 ## Reproduce
 
 Use Python 3.12 in a clean environment. Run from the directory with this file. The input features are bundled with scikit-learn. There are no remote model or dataset dependencies after package installation.
